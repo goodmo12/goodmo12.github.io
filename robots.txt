@@ -4,3 +4,4 @@ Allow: /
 Sitemap: https://secondbranch.kr/sitemap.xml
 Sitemap: https://secondbranch.kr/tax-calendar/sitemap.xml
 Sitemap: https://secondbranch.kr/simple-vat-check/sitemap.xml
+Sitemap: https://secondbranch.kr/heart-note/sitemap.xml
