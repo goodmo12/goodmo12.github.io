@@ -222,27 +222,27 @@
     <section>
       <div class="wrap">
         <h2>기록에서</h2>
-        <p class="section-sub">최근에 쓴, 대표적인 글 몇 편입니다.</p>
-        <ul class="posts">
+        <p class="section-sub">블로그에 최근 올라온 글 다섯 편입니다.</p>
+        <ul class="posts" id="recent-posts">
+          <li>
+            <a class="title" href="https://blog.secondbranch.kr/2026/12/recycle-styrofoam.html">스티로폼 버리는 법 총정리 — 분리수거 되는 것, 종량제 봉투로 가는 것 (물건별 분리배출 1)</a>
+            <p>결론부터: 하얀 스티로폼은 내용물을 비우고 헹군 뒤, 테이프, 택배 운송장, 스티커를 떼고 스티로폼(발포합성수지)으로 분리배출합니다. 반대로…</p>
+          </li>
+          <li>
+            <a class="title" href="https://blog.secondbranch.kr/2026/12/message-birthday.html">생일 축하 메시지, 함께한 일 하나만 넣으면 달라집니다 — 친구, 동료, 윗사람 예시</a>
+            <p>결론부터: 생일 축하 메시지는 세 문장이면 충분합니다. 이름을 부르며 축하하고, 그 사람과 함께한 일을 하나 떠올리고, 바라는 말로 맺으면…</p>
+          </li>
+          <li>
+            <a class="title" href="https://blog.secondbranch.kr/2026/11/solo-biz-8.html">2027 부가세 신고기간 총정리 — 1월 25일, 7월은 26일? 내 유형별 기한 (1인 사업자 실무 번외 3)</a>
+            <p>결론부터: 개인 일반과세자의 2027년 부가세 확정신고 기한은 1월 25일(월)과 7월 26일(월)입니다. 7월은 25일이 일요일이라 하루…</p>
+          </li>
           <li>
             <a class="title" href="https://blog.secondbranch.kr/2026/08/ai-build-7.html">Claude Code 플러그인, 통째로 깔지 않고 알맹이만 빼왔다</a>
-            <p>필요한 기능만 골라 내 환경으로 가져오는 법. 플러그인과 스킬이 어떻게 다른지부터 짚었습니다.</p>
+            <p>Claude Code로 한동안 일하다 보면, 남이 만들어 둔 도구를 가져다 쓰고 싶어지는 순간이 옵니다. 마켓플레이스에 올라온 플러그인 중…</p>
           </li>
           <li>
-            <a class="title" href="https://blog.secondbranch.kr/2026/08/ai-build-4.html">간이과세 확인 도구, 판정의 69%를 포기했습니다</a>
-            <p>다 자동화하는 대신, 틀릴 바엔 판단을 미루기로 한 설계 이야기.</p>
-          </li>
-          <li>
-            <a class="title" href="https://blog.secondbranch.kr/2026/07/notice-bot-1.html">손으로 찾다 지쳤습니다 — 공고 알림봇 개발기</a>
-            <p>매번 여러 사이트를 돌며 공고를 확인하던 일을 봇에게 넘기기까지의 시작.</p>
-          </li>
-          <li>
-            <a class="title" href="https://blog.secondbranch.kr/2026/07/1.html">음성으로 코딩하기 — 허리 때문에 마우스를 놓았다</a>
-            <p>몸이 보내는 신호에서 시작된 음성 코딩 실험의 첫 편.</p>
-          </li>
-          <li>
-            <a class="title" href="https://blog.secondbranch.kr/2026/07/claude-code-flutter-google-play-1-vs.html">첫 앱을 올리며 계정부터 막혔습니다 — 개인 vs 사업자</a>
-            <p>구글 플레이에 앱을 처음 올리며 계정 선택에서 멈칫했던 이야기.</p>
+            <a class="title" href="https://blog.secondbranch.kr/2026/08/ai-build-6.html">챗GPT랑 클로드, 왜 서로 대화는 못 시킬까</a>
+            <p>요즘 AI를 하나만 쓰는 사람은 드뭅니다. 챗GPT도 쓰고 클로드도 쓰고, 어떤 건 이게 낫고 어떤 건 저게 낫다 보니 두세 개를 오가며 쓰게…</p>
           </li>
         </ul>
       </div>
@@ -276,5 +276,69 @@
       </p>
     </div>
   </footer>
+  <script>
+    // 블로그 최신 글 5편으로 목록을 바꾼다. 실패하면 위 HTML 목록을 그대로 둔다.
+    (function () {
+      var FEED_URL = 'https://blog.secondbranch.kr/feed.xml';
+      var POST_COUNT = 5;
+      var TIMEOUT_MS = 5000;
+      var SUMMARY_MAX = 80;
+      var ALLOWED_PREFIX = 'https://blog.secondbranch.kr/';
+      var ATOM_NS = 'http://www.w3.org/2005/Atom';
+
+      function cut(text) {
+        var s = text.replace(/\s+/g, ' ').trim();
+        if (s.length <= SUMMARY_MAX) return s;
+        var c = s.slice(0, SUMMARY_MAX);
+        var i = c.lastIndexOf(' ');
+        if (i > 0) c = c.slice(0, i);
+        return c.replace(/[\s,.;:]+$/, '') + '\u2026';
+      }
+      function text(entry, tag) {
+        var n = entry.getElementsByTagNameNS(ATOM_NS, tag)[0];
+        return n ? n.textContent : '';
+      }
+      function entryLink(entry) {
+        var links = entry.getElementsByTagNameNS(ATOM_NS, 'link');
+        for (var i = 0; i < links.length; i++) {
+          if (links[i].getAttribute('rel') === 'alternate') return links[i].getAttribute('href') || '';
+        }
+        return '';
+      }
+
+      var list = document.getElementById('recent-posts');
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
+      fetch(FEED_URL, { signal: ctrl.signal })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (xml) {
+          var doc = new DOMParser().parseFromString(xml, 'application/xml');
+          if (doc.getElementsByTagName('parsererror').length) throw new Error('feed parse error');
+          var entries = Array.prototype.slice.call(doc.getElementsByTagNameNS(ATOM_NS, 'entry'), 0, POST_COUNT);
+          var items = [];
+          entries.forEach(function (e) {
+            var href = entryLink(e);
+            var title = text(e, 'title').trim();
+            if (href.indexOf(ALLOWED_PREFIX) !== 0 || !title) return;
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.className = 'title';
+            a.href = href;
+            a.textContent = title;
+            var p = document.createElement('p');
+            p.textContent = cut(text(e, 'summary'));
+            li.appendChild(a);
+            li.appendChild(p);
+            items.push(li);
+          });
+          if (items.length) list.replaceChildren.apply(list, items);
+        })
+        .catch(function (err) { console.warn('recent posts: keeping static list', err); })
+        .finally(function () { clearTimeout(timer); });
+    })();
+  </script>
 </body>
 </html>
